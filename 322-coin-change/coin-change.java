@@ -10,7 +10,7 @@ class Solution {
         }
 
         for (int j = 1; j <= amount; j++) {
-            dp[0][j] = 1000000;
+            dp[0][j] = Integer.MAX_VALUE - 1;
         }
 
         for (int i = 1; i <= n; i++) {
@@ -19,7 +19,7 @@ class Solution {
 
                 int notTake = dp[i - 1][j];
 
-                int take = 1000000;
+                int take = Integer.MAX_VALUE - 1;
 
                 if (coins[i - 1] <= j) {
                     take = 1 + dp[i][j - coins[i - 1]];
@@ -29,7 +29,7 @@ class Solution {
             }
         }
 
-        if (dp[n][amount] >= 1000000) {
+        if (dp[n][amount] >= Integer.MAX_VALUE - 1) {
             return -1;
         }
 
