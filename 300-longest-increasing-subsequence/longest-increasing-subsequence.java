@@ -1,19 +1,18 @@
 class Solution {
     public int lengthOfLIS(int[] nums) {
         int n = nums.length;
-
-        int dp[] = new int[n];
-        Arrays.fill(dp, 1);
-
-        int omax = -1;
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < i; j++) {
-                if (nums[i] > nums[j]) {
-                    dp[i] = Math.max(dp[i], dp[j] + 1);
+        List<Integer> ans = new ArrayList<>();
+        for(int i=0; i<n; i++){
+            if(ans.isEmpty() || ans.getLast() < nums[i]){
+                ans.add(nums[i]);
+            }else{
+                int idx = Collections.binarySearch(ans,nums[i]);
+                if(idx < 0){
+                    idx = -(idx+1);
                 }
+                ans.set(idx,nums[i]);
             }
-            omax = Math.max(dp[i], omax);
         }
-        return omax;
+    return ans.size();
     }
 }
