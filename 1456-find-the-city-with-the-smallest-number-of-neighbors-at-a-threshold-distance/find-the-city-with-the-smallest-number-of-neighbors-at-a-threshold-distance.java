@@ -1,52 +1,77 @@
 class Solution {
-    public int findTheCity(int n, int[][] edges, int Threshold) {
-        int dist[][] = new int[n][n];
 
-        for (int i = 0; i < n; i++) {
-            Arrays.fill(dist[i],Integer.MAX_VALUE);
-        }
+                public int findTheCity(int n, int[][] edges, int Threshold) {
 
-        for (int[] arr : edges) {
-            int u = arr[0];
-            int v = arr[1];
-            int wt = arr[2];
-            dist[u][v] = wt;
-            dist[v][u] = wt;
-        }
+                ArrayList<ArrayList<int[]>> adj = new ArrayList<>();
 
-        for (int k = 0; k < n; k++) {
-
-            for (int i = 0; i < n; i++) {
-                if (i == k)
-                    continue;
-                for (int j = 0; j < n; j++) {
-                    if (j == k)
-                        continue;
-                    if (dist[i][k] != Integer.MAX_VALUE && dist[k][j] != Integer.MAX_VALUE) {
-                        dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
-                    }
+                for (int i = 0; i < n; i++) {
+                adj.add(new ArrayList<>());
                 }
-            }
-        }
 
-        int minCity = -1;
-        int minCount = Integer.MAX_VALUE;
+                        for (int[] arr : edges) {
+                        int u = arr[0];
+                        int v = arr[1];
+                        int wt = arr[2];
 
-        for (int i = 0; i < n; i++) {
-            int count = 0;
-            for (int j = 0; j < n; j++) {
-                if (i == j)
-                    continue;
-                if (dist[i][j] <= Threshold)
-                    count++;
-            }
-            if (count <= minCount) {
-                minCount = count;
-                minCity = i;
-            }
-        }
+                        adj.get(u).add(new int[]{v, wt});
+                        adj.get(v).add(new int[]{u, wt});
+                        }
 
-        return minCity;
+                        int minCity = -1;
+                        int minCount = Integer.MAX_VALUE;
 
-    }
-}
+                        for (int src = 0; src < n; src++) {
+
+                        int[] dist = new int[n];
+                        Arrays.fill(dist, Integer.MAX_VALUE);
+
+                        PriorityQueue<int[]> pq = new PriorityQueue<>(
+                        (a, b) -> a[1] - b[1]
+                        );
+
+                        dist[src] = 0;
+                        pq.add(new int[]{src, 0});
+
+                        while (!pq.isEmpty()) {
+
+                        int[] curr = pq.poll();
+
+                        int node = curr[0];
+                        int d = curr[1];
+
+                        if (d > dist[node]) {
+                        continue;
+                        }
+
+                        for (int[] it : adj.get(node)) {
+
+                        int adjNode = it[0];
+                        int wt = it[1];
+
+                        if (d + wt < dist[adjNode]) {
+
+                        dist[adjNode] = d + wt;
+
+                        pq.add(new int[]{adjNode, dist[adjNode]});
+                        }
+                        }
+                        }
+
+                        int count = 0;
+
+                        for (int i = 0; i < n; i++) {
+                        if (i != src && dist[i] <= Threshold) {
+                        count++;
+                        }
+                        }
+
+                        if (count <= minCount) {
+                        minCount = count;
+                        minCity = src;
+                        }
+                        }
+
+                        return minCity;
+                        }
+                        }
+                        
